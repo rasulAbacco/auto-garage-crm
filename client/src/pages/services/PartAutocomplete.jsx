@@ -83,14 +83,14 @@ export default function PartAutocomplete({
   const activeBg = isDark ? "bg-white/10" : "bg-[#F8FAFC]";
 
   return (
-    <div className="relative lg:ml-64" ref={wrapRef}>
+    <div className="relative w-full min-w-[220px]" ref={wrapRef}>
       <FiSearch
-        className="pointer-events-none absolute left-3 top-5 -translate-y-1/2 text-slate-400"
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
         size={14}
       />
       <input
         value={value}
-        placeholder="Part name or item code"
+        placeholder="Search part name, code or brand…"
         onChange={(e) => {
           onTextChange(e.target.value);
           setOpen(true);
@@ -99,7 +99,7 @@ export default function PartAutocomplete({
         onFocus={() => setOpen(true)}
         onKeyDown={handleKeyDown}
         autoComplete="off"
-        className={`h-10 w-full rounded-xl border-2 pl-9 pr-3 text-[14px] font-semibold outline-none transition ${t.input}`}
+        className={`h-10 w-full min-w-0 rounded-xl border-2 pl-9 pr-3 text-[14px] font-semibold outline-none transition ${t.input}`}
       />
 
       {value?.trim() && (
