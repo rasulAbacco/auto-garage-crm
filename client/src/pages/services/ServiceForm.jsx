@@ -387,7 +387,10 @@ export default function ServiceForm() {
   const setRowType = (idx, type) =>
     updateCostRow(
       idx,
-      type === "labor" ? { type, itemCode: null, inventoryId: null } : { type },
+      // Labour has no item name — clear it along with any linked inventory item
+      type === "labor"
+        ? { type, name: "", itemCode: null, inventoryId: null }
+        : { type },
     );
 
   const addCostRow = (type = "part") =>
@@ -1226,44 +1229,41 @@ export default function ServiceForm() {
                           </button>
                         </div>
 
-                        {/* name */}
+                        {/* name — part only; labour has no item name */}
                         <div className="col-span-6 xl:col-span-4">
-                          <span className="mb-1 block text-[12px] font-bold uppercase tracking-wider text-slate-400 xl:hidden">
-                            {row.type === "labor"
-                              ? "Labour description"
-                              : "Part"}
-                          </span>
                           {row.type === "part" ? (
-                            <PartAutocomplete
-                              value={row.name}
-                              isDark={isDark}
-                              inventory={inventory}
-                              selectedCode={row.itemCode}
-                              onTextChange={(text) =>
-                                updateCostRow(i, {
-                                  name: text,
-                                  itemCode: null,
-                                  inventoryId: null,
-                                })
-                              }
-                              onSelect={(item) =>
-                                updateCostRow(i, {
-                                  name: item.itemName,
-                                  unitPrice: item.sellingPrice ?? "",
-                                  itemCode: item.itemCode,
-                                  inventoryId: item.id,
-                                })
-                              }
-                            />
+                            <>
+                              <span className="mb-1 block text-[12px] font-bold uppercase tracking-wider text-slate-400 xl:hidden">
+                                Part
+                              </span>
+                              <PartAutocomplete
+                                value={row.name}
+                                isDark={isDark}
+                                inventory={inventory}
+                                selectedCode={row.itemCode}
+                                onTextChange={(text) =>
+                                  updateCostRow(i, {
+                                    name: text,
+                                    itemCode: null,
+                                    inventoryId: null,
+                                  })
+                                }
+                                onSelect={(item) =>
+                                  updateCostRow(i, {
+                                    name: item.itemName,
+                                    unitPrice: item.sellingPrice ?? "",
+                                    itemCode: item.itemCode,
+                                    inventoryId: item.id,
+                                  })
+                                }
+                              />
+                            </>
                           ) : (
-                            <input
-                              value={row.name}
-                              onChange={(e) =>
-                                updateCostRow(i, { name: e.target.value })
-                              }
-                              placeholder="e.g. Engine tuning labour"
-                              className={smallInput}
-                            />
+                            <div
+                              className={`flex h-10 items-center rounded-xl border-2 border-dashed px-3 text-[12px] font-semibold xl:hidden ${t.muted} ${isDark ? "border-white/10" : "border-[#CBD5E1]"}`}
+                            >
+                              No item name for labour
+                            </div>
                           )}
                         </div>
 
