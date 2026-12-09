@@ -1230,7 +1230,7 @@ export default function ServiceForm() {
                         </div>
 
                         {/* name — part only; labour has no item name */}
-                        <div className="col-span-6 xl:col-span-4">
+                        <div className="col-span-6 min-w-0 xl:col-span-4">
                           {row.type === "part" ? (
                             <>
                               <span className="mb-1 block text-[12px] font-bold uppercase tracking-wider text-slate-400 xl:hidden">
