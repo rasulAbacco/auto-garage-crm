@@ -587,36 +587,34 @@ export default function ServiceForm() {
     }`;
 
   const summary = (
-    <div className={`overflow-hidden rounded-2xl border-2 ${t.card}`}>
-      <div
-        className={`flex items-center gap-3 border-b-2 px-4 py-3 ${t.cardHead}`}
-      >
-        <div
-          className={`flex h-8 w-8 items-center justify-center rounded-xl ${t.chipNavy}`}
-        >
-          <FaRupeeSign size={14} />
-        </div>
-        <h2
-          className={`flex-1 text-[14px] font-black uppercase tracking-tight ${t.heading}`}
-        >
-          Billing summary
-        </h2>
+    <SectionCard
+      isDark={isDark}
+      icon={FaRupeeSign}
+      step="06"
+      title="Billing summary"
+      subtitle="Discount, advance paid and totals"
+    >
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          ["Parts", totals.parts],
+          ["Labour", totals.labor],
+          ["CGST", totals.cgst],
+          ["SGST", totals.sgst],
+        ].map(([l, v]) => (
+          <div key={l} className={`rounded-xl border-2 p-3 ${t.inner}`}>
+            <p
+              className={`text-[12px] font-bold uppercase tracking-wider ${t.muted}`}
+            >
+              {l}
+            </p>
+            <p className={`text-[16px] font-black ${t.heading}`}>
+              {fmtMoney(v)}
+            </p>
+          </div>
+        ))}
       </div>
-      <div className="space-y-3 p-4">
-        <div className="space-y-1.5 text-[14px]">
-          {[
-            ["Parts", totals.parts],
-            ["Labour", totals.labor],
-            ["CGST", totals.cgst],
-            ["SGST", totals.sgst],
-          ].map(([l, v]) => (
-            <div key={l} className="flex justify-between">
-              <span className={t.muted}>{l}</span>
-              <span className={`font-bold ${t.heading}`}>{fmtMoney(v)}</span>
-            </div>
-          ))}
-        </div>
 
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <FieldLabel label="Discount" isDark={isDark} />
           <div className="flex gap-2">
@@ -667,58 +665,62 @@ export default function ServiceForm() {
             className={smallInput}
           />
         </div>
+      </div>
 
-        <div className={`space-y-1.5 rounded-xl border-2 p-3 ${t.inner}`}>
-          {discountAmount > 0 && (
-            <div className="flex justify-between text-[14px]">
-              <span className={t.muted}>Discount</span>
-              <span className="font-bold text-red-500">
-                − {fmtMoney(discountAmount)}
-              </span>
-            </div>
-          )}
-          <div className="flex items-end justify-between">
-            <span className="text-[12px] font-black uppercase tracking-[0.2em] text-slate-400">
-              Grand total
-            </span>
-            <span className={`text-[16px] font-black ${t.heading}`}>
-              {fmtMoney(grandTotal)}
-            </span>
+      <div
+        className={`mt-4 grid grid-cols-1 gap-3 rounded-xl border-2 p-4 sm:grid-cols-3 ${t.inner}`}
+      >
+        {discountAmount > 0 && (
+          <div>
+            <p className="text-[12px] font-black uppercase tracking-[0.2em] text-slate-400">
+              Discount
+            </p>
+            <p className="text-[16px] font-black text-red-500">
+              − {fmtMoney(discountAmount)}
+            </p>
           </div>
-          <div className="flex items-end justify-between">
-            <span className="text-[12px] font-black uppercase tracking-[0.2em] text-slate-400">
-              Balance due
-            </span>
-            <span
-              className={`text-[16px] font-black ${balanceDue > 0 ? "text-red-500" : "text-green-600"}`}
-            >
-              {fmtMoney(balanceDue)}
-            </span>
-          </div>
+        )}
+        <div>
+          <p className="text-[12px] font-black uppercase tracking-[0.2em] text-slate-400">
+            Grand total
+          </p>
+          <p className={`text-[18px] font-black ${t.heading}`}>
+            {fmtMoney(grandTotal)}
+          </p>
         </div>
-
-        <div className="hidden gap-2 lg:flex">
-          <Link
-            to="/services"
-            className={`${btnBase} h-11 flex-1 border-2 ${t.btnGhost}`}
+        <div>
+          <p className="text-[12px] font-black uppercase tracking-[0.2em] text-slate-400">
+            Balance due
+          </p>
+          <p
+            className={`text-[18px] font-black ${balanceDue > 0 ? "text-red-500" : "text-green-600"}`}
           >
-            Cancel
-          </Link>
-          <button
-            type="submit"
-            disabled={loading}
-            className={`${btnBase} h-11 flex-[2] ${t.btnPrimary} shadow-xl`}
-          >
-            {loading ? (
-              <FiLoader size={14} className="animate-spin" />
-            ) : (
-              <FiSave size={14} />
-            )}
-            {loading ? "Saving…" : id ? "Update service" : "Create service"}
-          </button>
+            {fmtMoney(balanceDue)}
+          </p>
         </div>
       </div>
-    </div>
+
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
+        <Link
+          to="/services"
+          className={`${btnBase} h-11 border-2 px-6 sm:flex-none ${t.btnGhost}`}
+        >
+          Cancel
+        </Link>
+        <button
+          type="submit"
+          disabled={loading}
+          className={`${btnBase} h-11 px-8 sm:flex-none ${t.btnPrimary} shadow-xl`}
+        >
+          {loading ? (
+            <FiLoader size={14} className="animate-spin" />
+          ) : (
+            <FiSave size={14} />
+          )}
+          {loading ? "Saving…" : id ? "Update service" : "Create service"}
+        </button>
+      </div>
+    </SectionCard>
   );
 
   return (
@@ -730,7 +732,7 @@ export default function ServiceForm() {
 
       <form
         onSubmit={handleSubmit}
-        className="mx-auto max-w-7xl space-y-4 pb-28 sm:space-y-5 lg:pb-8"
+        className="w-full space-y-4 pb-28 sm:space-y-5 lg:pb-8"
       >
         {/* header */}
         <div className="space-y-3">
@@ -770,8 +772,7 @@ export default function ServiceForm() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="min-w-0 space-y-4 sm:space-y-5">
+        <div className="w-full min-w-0 space-y-4 sm:space-y-5">
             {/* 01 client */}
             <SectionCard
               isDark={isDark}
@@ -1175,12 +1176,12 @@ export default function ServiceForm() {
               {/* column labels – desktop */}
               <div className="mb-2 hidden grid-cols-12 gap-2 px-1 text-[12px] font-black uppercase tracking-wider text-slate-400 xl:grid">
                 <span className="col-span-2">Type</span>
-                <span className="col-span-4">Item</span>
+                <span className="col-span-3">Item</span>
                 <span className="col-span-1">Qty</span>
                 <span className="col-span-2">Price</span>
                 <span className="col-span-1">CGST%</span>
                 <span className="col-span-1">SGST%</span>
-                <span className="col-span-1 text-right">Total</span>
+                <span className="col-span-2 text-right">Total</span>
               </div>
 
               <div className="space-y-2">
@@ -1233,7 +1234,7 @@ export default function ServiceForm() {
                         </div>
 
                         {/* name — part only; labour has no item name */}
-                        <div className="col-span-6 min-w-0 xl:col-span-4">
+                        <div className="col-span-6 min-w-0 xl:col-span-3">
                           {row.type === "part" ? (
                             <>
                               <span className="mb-1 block text-[12px] font-bold uppercase tracking-wider text-slate-400 xl:hidden">
@@ -1337,13 +1338,13 @@ export default function ServiceForm() {
                           />
                         </div>
                         {/* total + delete (desktop) */}
-                        <div className="col-span-2 flex items-center justify-end gap-1 xl:col-span-1 xl:h-10">
-                          <div className="text-right">
+                        <div className="col-span-2 flex items-center justify-end gap-2 xl:col-span-2 xl:h-10">
+                          <div className="min-w-0 text-right">
                             <span className="block text-[12px] font-bold uppercase tracking-wider text-slate-400 xl:hidden">
                               Total
                             </span>
                             <span
-                              className={`text-[14px] font-black ${t.heading}`}
+                              className={`block whitespace-nowrap text-[14px] font-black ${t.heading}`}
                             >
                               {fmtMoney(c.total)}
                             </span>
@@ -1352,7 +1353,7 @@ export default function ServiceForm() {
                             type="button"
                             onClick={() => removeCostRow(i)}
                             aria-label="Remove item"
-                            className="ml-1 hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-500 hover:bg-red-500/10 xl:flex"
+                            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-500 hover:bg-red-500/10 xl:flex"
                           >
                             <FiTrash2 size={14} />
                           </button>
@@ -1511,14 +1512,8 @@ export default function ServiceForm() {
               </div>
             </SectionCard>
 
-            {/* summary on phone / tablet */}
-            <div className="lg:hidden">{summary}</div>
-          </div>
-
-          {/* summary on desktop */}
-          <aside className="hidden lg:block">
-            <div className="sticky top-20">{summary}</div>
-          </aside>
+            {/* 06 billing summary — kept at the end, full width */}
+            {summary}
         </div>
 
         {/* sticky save bar – phone/tablet */}
