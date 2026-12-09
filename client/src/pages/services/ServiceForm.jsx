@@ -569,7 +569,10 @@ export default function ServiceForm() {
   const inputCls = `h-11 w-full rounded-xl border-2 px-3.5 text-[14px] font-semibold outline-none transition ${t.input} ${
     isDark ? "[&>option]:bg-[#000814] [color-scheme:dark]" : ""
   }`;
-  const smallInput = `h-10 w-full rounded-xl border-2 px-3 text-[14px] font-semibold outline-none transition ${t.input}`;
+  // [appearance:textfield] + the two webkit rules below hide the native
+  // number-input spinner, which otherwise sits half outside the rounded
+  // border and makes the value look like it's spilling out of the box.
+  const smallInput = `h-10 w-full min-w-0 rounded-xl border-2 px-3 text-[14px] font-semibold outline-none transition [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${t.input}`;
   const textArea = `w-full resize-none rounded-xl border-2 px-3.5 py-2.5 text-[14px] font-medium outline-none transition ${t.input}`;
   const menuCls = `absolute z-40 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border-2 shadow-2xl ${t.menu}`;
   const optionCls = `flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-[14px] ${t.option}`;
