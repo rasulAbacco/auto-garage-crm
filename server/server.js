@@ -70,6 +70,7 @@ import userKycRoutes from "./routes/userKyc.routes.js";
 import marketplaceRoutes from "./routes/marketplace.routes.js";
 import externalRoutes from "./externalApi/external.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
+import garageDeviceRoutes from "./routes/garageDevice.routes.js";
 // Import the new verification router layer
 import garageVerificationRoutes from "./routes/garageVerification.routes.js";
 import inventoryRoutes from "./routes/carInventoryRoutes.js";
@@ -268,6 +269,7 @@ app.use("/api/washing-reminders", washingReminderRoutes);
 app.use("/api/spare-parts", sparePartsRoutes); // MotorDesk spare parts store (read-only)
 app.use("/api/marketplace", marketplaceRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/garage-devices", garageDeviceRoutes); // phones for new-booking alerts
 
 // 🛞 Puncher Shops CRM (owner-only, PUNCHER workspace)
 app.use("/api/puncher", puncherRoutes);

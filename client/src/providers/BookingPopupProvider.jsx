@@ -8,7 +8,9 @@ import {
   useState,
 } from "react";
 import { Capacitor } from "@capacitor/core";
+import { useLocation } from "react-router-dom";
 import { useSocket } from "./SocketProvider";
+import { onBookingPush, registerGaragePush } from "../utils/garagePush";
 
 const BookingPopupContext = createContext();
 export const useBookingPopup = () => useContext(BookingPopupContext);
@@ -167,11 +169,9 @@ export default function BookingPopupProvider({ children }) {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [stopAlert]);
 
-  /* ---------- socket: ring ONLY for a new, still-open booking ---------- */
-  useEffect(() => {
-    if (!socket) return;
-
-    const handleNewBooking = (data) => {
+  /* ---------- ring ONLY for a new, still-open booking (socket or phone alert) ---------- */
+  const handleNewBooking = useCallback(
+    (data) => {
       const id = data?.id != null ? String(data.id) : null;
 
       // Already rang for this one (reconnect / duplicate emit / app reopen)
@@ -199,11 +199,34 @@ export default function BookingPopupProvider({ children }) {
         ? new Date(data.expiresAt).getTime() - Date.now()
         : RESPONSE_WINDOW_MS;
       playAlert(Math.min(remaining, RESPONSE_WINDOW_MS));
-    };
+    },
+    [playAlert],
+  );
 
+  useEffect(() => {
+    if (!socket) return;
     socket.on("new_booking", handleNewBooking);
     return () => socket.off("new_booking", handleNewBooking);
-  }, [socket, playAlert]);
+  }, [socket, handleNewBooking]);
+
+  /* ---------- phone alerts (Android app): tap opens the same pop-up ---------- */
+  useEffect(
+    () =>
+      onBookingPush((data) =>
+        handleNewBooking({
+          ...data,
+          finalPrice:
+            data.finalPrice != null ? Number(data.finalPrice) : data.finalPrice,
+        }),
+      ),
+    [handleNewBooking],
+  );
+
+  // Save this phone for alerts once an owner is signed in (checked on every screen change)
+  const { pathname } = useLocation();
+  useEffect(() => {
+    registerGaragePush();
+  }, [pathname]);
 
   /* ---------- clear (accept / reject / timeout / close) ---------- */
   const clearBooking = useCallback(() => {

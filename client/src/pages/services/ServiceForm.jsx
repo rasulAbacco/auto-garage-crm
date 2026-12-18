@@ -768,54 +768,55 @@ export default function ServiceForm() {
 
   return (
     <div className="min-h-screen lg:ml-20" ref={topRef}>
-      <Toaster
-        position="top-right"
-        toastOptions={{ style: { fontSize: 14 } }}
-      />
+      <div className="mx-auto max-w-[1600px] space-y-4 sm:space-y-5">
+        <Toaster
+          position="top-right"
+          toastOptions={{ style: { fontSize: 14 } }}
+        />
 
-      <form
-        onSubmit={handleSubmit}
-        className="w-full space-y-4 pb-28 sm:space-y-5 lg:pb-8"
-      >
-        {/* header */}
-        <div className="space-y-3">
-          <Link
-            to="/services"
-            className={`inline-flex items-center gap-1.5 text-[12px] font-black uppercase tracking-[0.15em] ${t.muted} ${
-              isDark ? "hover:text-white" : "hover:text-[#001F3F]"
-            }`}
-          >
-            <FiArrowLeft size={14} /> Services
-          </Link>
-          <PageHeading
-            isDark={isDark}
-            badge={id ? `Editing #${id}` : "New job card"}
-            title={id ? "Edit" : "New"}
-            accent="service."
-            subtitle={
-              selectedClient
-                ? `Job card for ${selectedClient.fullName}`
-                : "Pick a client, add the work and parts, then save."
-            }
-          />
-        </div>
-
-        {error && (
-          <div className="flex items-start justify-between gap-3 rounded-xl border-2 border-red-500/30 bg-red-500/10 px-4 py-3 text-[14px] font-semibold text-red-500">
-            <span className="flex items-start gap-2">
-              <FiAlertCircle size={16} className="mt-0.5 shrink-0" /> {error}
-            </span>
-            <button
-              type="button"
-              onClick={() => setError("")}
-              aria-label="Dismiss"
+        <form
+          onSubmit={handleSubmit}
+          className="w-full space-y-4 pb-28 sm:space-y-5 lg:pb-8"
+        >
+          {/* header */}
+          <div className="space-y-3">
+            <Link
+              to="/services"
+              className={`inline-flex items-center gap-1.5 text-[12px] font-black uppercase tracking-[0.15em] ${t.muted} ${
+                isDark ? "hover:text-white" : "hover:text-[#001F3F]"
+              }`}
             >
-              <FiX size={14} />
-            </button>
+              <FiArrowLeft size={14} /> Services
+            </Link>
+            <PageHeading
+              isDark={isDark}
+              badge={id ? `Editing #${id}` : "New job card"}
+              title={id ? "Edit" : "New"}
+              accent="service."
+              subtitle={
+                selectedClient
+                  ? `Job card for ${selectedClient.fullName}`
+                  : "Pick a client, add the work and parts, then save."
+              }
+            />
           </div>
-        )}
 
-        <div className="w-full min-w-0 space-y-4 sm:space-y-5">
+          {error && (
+            <div className="flex items-start justify-between gap-3 rounded-xl border-2 border-red-500/30 bg-red-500/10 px-4 py-3 text-[14px] font-semibold text-red-500">
+              <span className="flex items-start gap-2">
+                <FiAlertCircle size={16} className="mt-0.5 shrink-0" /> {error}
+              </span>
+              <button
+                type="button"
+                onClick={() => setError("")}
+                aria-label="Dismiss"
+              >
+                <FiX size={14} />
+              </button>
+            </div>
+          )}
+
+          <div className="w-full min-w-0 space-y-4 sm:space-y-5">
             {/* 01 client */}
             <SectionCard
               isDark={isDark}
@@ -1570,49 +1571,50 @@ export default function ServiceForm() {
 
             {/* 06 billing summary — kept at the end, full width */}
             {summary}
-        </div>
-
-        {/* sticky save bar – phone/tablet */}
-        <div
-          className={`fixed inset-x-0 z-30 border-t-2 p-3 backdrop-blur lg:hidden ${isDark ? "border-white/5 bg-[#000814]/95" : "border-[#CBD5E1] bg-white/95"}`}
-          style={{ bottom: "calc(66px + env(safe-area-inset-bottom))" }}
-        >
-          <div className="mx-auto flex max-w-xl items-center gap-3">
-            <div className="min-w-0">
-              <p className="text-[12px] font-bold uppercase tracking-wider text-slate-400">
-                Grand total
-              </p>
-              <p className={`truncate text-[16px] font-black ${t.heading}`}>
-                {fmtMoney(grandTotal)}
-              </p>
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className={`${btnBase} ml-auto h-11 px-5 ${t.btnPrimary} shadow-xl`}
-            >
-              {loading ? (
-                <FiLoader size={14} className="animate-spin" />
-              ) : (
-                <FiSave size={14} />
-              )}
-              {loading ? "Saving…" : id ? "Update" : "Create"}
-            </button>
           </div>
-        </div>
-      </form>
 
-      <ConfirmDialog
-        isDark={isDark}
-        open={pendingSubServiceIndex !== null}
-        tone="success"
-        title="Create sub-service?"
-        message={`Add "${selectedSubServices[pendingSubServiceIndex]?.inputValue?.trim() || ""}" to this category so you can reuse it later.`}
-        confirmText="Create"
-        busy={creatingSubService}
-        onCancel={() => setPendingSubServiceIndex(null)}
-        onConfirm={createNewSubService}
-      />
+          {/* sticky save bar – phone/tablet */}
+          <div
+            className={`fixed inset-x-0 z-30 border-t-2 p-3 backdrop-blur lg:hidden ${isDark ? "border-white/5 bg-[#000814]/95" : "border-[#CBD5E1] bg-white/95"}`}
+            style={{ bottom: "calc(66px + env(safe-area-inset-bottom))" }}
+          >
+            <div className="mx-auto flex max-w-xl items-center gap-3">
+              <div className="min-w-0">
+                <p className="text-[12px] font-bold uppercase tracking-wider text-slate-400">
+                  Grand total
+                </p>
+                <p className={`truncate text-[16px] font-black ${t.heading}`}>
+                  {fmtMoney(grandTotal)}
+                </p>
+              </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className={`${btnBase} ml-auto h-11 px-5 ${t.btnPrimary} shadow-xl`}
+              >
+                {loading ? (
+                  <FiLoader size={14} className="animate-spin" />
+                ) : (
+                  <FiSave size={14} />
+                )}
+                {loading ? "Saving…" : id ? "Update" : "Create"}
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <ConfirmDialog
+          isDark={isDark}
+          open={pendingSubServiceIndex !== null}
+          tone="success"
+          title="Create sub-service?"
+          message={`Add "${selectedSubServices[pendingSubServiceIndex]?.inputValue?.trim() || ""}" to this category so you can reuse it later.`}
+          confirmText="Create"
+          busy={creatingSubService}
+          onCancel={() => setPendingSubServiceIndex(null)}
+          onConfirm={createNewSubService}
+        />
+      </div>
     </div>
   );
 }
