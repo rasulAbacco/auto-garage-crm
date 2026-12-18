@@ -77,6 +77,21 @@ const sendOne = async (accessToken, token, payload) => {
               tag: `booking-${payload.id}`,
             },
           },
+          // iPhone: loud, time-sensitive (comes through Focus), gone after the response window
+          apns: {
+            headers: {
+              "apns-priority": "10",
+              "apns-push-type": "alert",
+              "apns-expiration": String(Math.floor(Date.now() / 1000) + 30),
+              "apns-collapse-id": `booking-${payload.id}`,
+            },
+            payload: {
+              aps: {
+                sound: `${SOUND}.caf`,
+                "interruption-level": "time-sensitive",
+              },
+            },
+          },
         },
       }),
       signal: AbortSignal.timeout(10000),

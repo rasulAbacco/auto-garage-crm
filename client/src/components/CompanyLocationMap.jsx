@@ -1,9 +1,11 @@
 //client/src/components/CompanyLocationMap.jsx
 
 import React from "react";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { useEffect } from "react";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { isValidLatLng } from "../utils/coords";
 
 // Fix default marker icon issue
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
@@ -18,16 +20,27 @@ L.Icon.Default.mergeOptions({
   shadowUrl: markerShadow,
 });
 
+// Move the map when the coordinates change (MapContainer only uses its first center)
+function Recenter({ position }) {
+  const map = useMap();
+  useEffect(() => {
+    map.setView(position, map.getZoom());
+  }, [map, position[0], position[1]]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
 export default function CompanyLocationMap({
   latitude,
   longitude,
   companyName,
 }) {
-  // Prevent crash if values are empty
-  if (!latitude || !longitude) {
+  // Prevent crash if values are empty or not a real position (e.g. a pasted "lat, long")
+  if (!isValidLatLng(latitude, longitude)) {
     return (
       <div className="p-4 border rounded-xl text-gray-500">
-        Location not available
+        {latitude || longitude
+          ? "Enter a valid latitude (-90 to 90) and longitude (-180 to 180) to see the map"
+          : "Location not available"}
       </div>
     );
   }
@@ -47,6 +60,7 @@ export default function CompanyLocationMap({
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
 
+        <Recenter position={position} />
         <Marker position={position}>
           <Popup>
             <div>

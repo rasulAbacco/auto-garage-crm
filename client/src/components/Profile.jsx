@@ -34,6 +34,7 @@ import {
 } from "../pages/clients/components/clientUi";
 import { PasswordField } from "../components/Car/staffUi";
 
+import { coordChange } from "../utils/coords";
 const API_URL = import.meta.env.VITE_API_BASE_URL;
 
 // which "has…" flag each upload field turns on
@@ -198,7 +199,7 @@ export default function Profile() {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     name in formData
-      ? setFormData((p) => ({ ...p, [name]: value }))
+      ? setFormData((p) => ({ ...p, ...coordChange(name, value) }))
       : setKycData((p) => ({ ...p, [name]: value }));
   };
 

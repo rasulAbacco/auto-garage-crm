@@ -5,6 +5,7 @@ import { useTheme } from "../contexts/ThemeContext";
 import CompanyLocationMap from "../components/CompanyLocationMap";
 
 
+import { coordChange } from "../utils/coords";
 const API_URL = import.meta.env.VITE_API_BASE_URL;
 
 export default function Profile() {
@@ -69,7 +70,7 @@ export default function Profile() {
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
-        setFormData((prev) => ({ ...prev, [name]: value }));
+        setFormData((prev) => ({ ...prev, ...coordChange(name, value) }));
     };
 
     const handleImageChange = (e) => {

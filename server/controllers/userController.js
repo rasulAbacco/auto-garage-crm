@@ -53,6 +53,24 @@ export const updateProfile = async (req, res) => {
       companyLatitude,
       companyLongitude,
     } = req.body;
+    // Coordinates: empty -> cleared; anything that isn't a real map position is refused
+    // (a pasted "13.08, 77.55" used to be saved as NaN and crash the profile map)
+    const toCoord = (v, max) => {
+      if (v === undefined || v === null || String(v).trim() === "") return null;
+      const n = Number(String(v).trim());
+      return Number.isFinite(n) && Math.abs(n) <= max ? n : undefined;
+    };
+    const lat = toCoord(companyLatitude, 90);
+    const lng = toCoord(companyLongitude, 180);
+    if (lat === undefined || lng === undefined) {
+      return res.status(400).json({
+        message:
+          lat === undefined
+            ? "Latitude must be a number between -90 and 90"
+            : "Longitude must be a number between -180 and 180",
+      });
+    }
+
     // Update user table
     const updatedUser = await prisma.user.update({
       where: { id: req.user.id },
@@ -62,17 +80,8 @@ export const updateProfile = async (req, res) => {
       phone,
       companyName,
       companyAddress,
-    companyLatitude:
-      companyLatitude !== undefined &&
-      companyLatitude !== ""
-        ? Number(companyLatitude)
-        : null,
-
-    companyLongitude:
-      companyLongitude !== undefined &&
-      companyLongitude !== ""
-        ? Number(companyLongitude)
-        : null,
+    companyLatitude: lat,
+    companyLongitude: lng,
         },
     select: {
       id: true,
