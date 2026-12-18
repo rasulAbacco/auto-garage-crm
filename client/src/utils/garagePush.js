@@ -1,5 +1,5 @@
 // client/src/utils/garagePush.js
-// New-booking alerts on the phone (Motor Desk Android app), even when the app is closed.
+// New-booking alerts on the phone (Motor Desk Android and iPhone app), even when the app is closed.
 // The server sends them through Firebase (server/services/garagePush.service.js) to every
 // phone a garage OWNER is signed in on. Staff accounts get no booking alerts (same as the
 // live pop-up). Does nothing in the browser.
@@ -7,15 +7,16 @@ import { Capacitor } from "@capacitor/core";
 import { PushNotifications } from "@capacitor/push-notifications";
 import { API_URL, readStoredUser } from "./authStorage";
 
-// Must match the server (CHANNEL_ID / SOUND) and android/app/src/main/res/raw/booking_alert.mp3
+// Must match the server (CHANNEL_ID / SOUND), android/app/src/main/res/raw/booking_alert.mp3
+// and ios/App/App/booking_alert.caf
 export const BOOKING_CHANNEL = "bookings";
 const SOUND = "booking_alert";
 
 const PUSH_TOKEN_KEY = "md_push_token"; // this phone's Firebase token
 const REGISTERED_KEY = "md_push_registered"; // "<userId>:<token>" last sent to the server
 
-const isAndroidApp = () =>
-  Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+const isPhoneApp = () => Capacitor.isNativePlatform();
+const platform = () => (Capacitor.getPlatform() === "ios" ? "ios" : "android");
 
 const ownerId = () => {
   const user = readStoredUser();
@@ -39,7 +40,7 @@ const sendToken = async (token) => {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
         "ngrok-skip-browser-warning": "true",
       },
-      body: JSON.stringify({ token, platform: "android" }),
+      body: JSON.stringify({ token, platform: platform() }),
     });
     if (res.ok) localStorage.setItem(REGISTERED_KEY, `${id}:${token}`);
   } catch {
@@ -52,7 +53,7 @@ const sendToken = async (token) => {
  * creates the loud "Booking alerts" channel and saves this phone for the signed-in owner.
  */
 export async function registerGaragePush() {
-  if (!isAndroidApp() || !ownerId()) return;
+  if (!isPhoneApp() || !ownerId()) return;
   const saved = localStorage.getItem(PUSH_TOKEN_KEY);
   if (started) {
     if (saved) sendToken(saved);
@@ -60,16 +61,18 @@ export async function registerGaragePush() {
   }
   started = true;
   try {
-    await PushNotifications.createChannel({
-      id: BOOKING_CHANNEL,
-      name: "Booking alerts",
-      description: "New booking requests from Motor Konnect customers",
-      importance: 5, // shows on top of the screen and on the lock screen
-      visibility: 1,
-      sound: SOUND,
-      vibration: true,
-      lights: true,
-    });
+    // Android only: the loud channel (iPhone gets its sound from the alert itself)
+    if (platform() === "android")
+      await PushNotifications.createChannel({
+        id: BOOKING_CHANNEL,
+        name: "Booking alerts",
+        description: "New booking requests from Motor Konnect customers",
+        importance: 5, // shows on top of the screen and on the lock screen
+        visibility: 1,
+        sound: SOUND,
+        vibration: true,
+        lights: true,
+      });
     let perm = await PushNotifications.checkPermissions();
     if (perm.receive === "prompt" || perm.receive === "prompt-with-rationale") {
       perm = await PushNotifications.requestPermissions();
@@ -94,7 +97,7 @@ export async function registerGaragePush() {
 
 /** Call at the START of sign-out (before the token is removed): this phone stops ringing. */
 export function forgetGaragePhone() {
-  if (!isAndroidApp()) return;
+  if (!isPhoneApp()) return;
   const token = localStorage.getItem(PUSH_TOKEN_KEY);
   const auth = localStorage.getItem("token");
   localStorage.removeItem(REGISTERED_KEY);

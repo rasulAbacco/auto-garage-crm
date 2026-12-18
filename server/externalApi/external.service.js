@@ -44,7 +44,12 @@ export const fetchExternalUsers = async ({ page, limit, search, crm }) => {
     });
   }
 
-  const where = filters.length ? { AND: filters } : {};
+  // Only garages that have at least one live marketplace service: otherwise the
+  // page limit below was used up by CRM accounts that never use the marketplace,
+  // and older garages (with live services) silently disappeared from the app.
+  filters.push({ garageMarketplaceServices: { some: { isActive: true } } });
+
+  const where = { AND: filters };
 
   // -------------------------------
   // 2. Users (SAFE FIELDS ONLY)
@@ -143,7 +148,12 @@ export const fetchExternalUsers = async ({ page, limit, search, crm }) => {
       userServiceMap[gs.userId] = new Map();
     }
 
-    userServiceMap[gs.userId].set(extId, gs.service?.crmType || null);
+    userServiceMap[gs.userId].set(extId, {
+      crmType: gs.service?.crmType || null,
+      // used when the garage made it live without per-vehicle prices
+      price: gs.price ?? gs.service?.basePrice ?? null,
+      discount: gs.discount ?? 0,
+    });
   });
 
   console.log(
@@ -242,7 +252,10 @@ export const fetchExternalUsers = async ({ page, limit, search, crm }) => {
       if (!allowedServices.has(row.svc_id)) return;
 
       const pricing = userPricing[row.svc_id];
-      if (!pricing || pricing.length === 0) return;
+      const live = allowedServices.get(row.svc_id);
+      const flatPrice = Number(live?.price) > 0 ? Number(live.price) : null;
+      // No per-vehicle prices and no single price either: not bookable, leave it out
+      if ((!pricing || pricing.length === 0) && flatPrice === null) return;
 
       if (!hierarchy[row.main_id]) {
         hierarchy[row.main_id] = {
@@ -263,7 +276,10 @@ export const fetchExternalUsers = async ({ page, limit, search, crm }) => {
       hierarchy[row.main_id].sections[row.sec_id].services.push({
         id: row.svc_id,
         name: row.svc_name,
-        pricing,
+        pricing: pricing || [],
+        ...(flatPrice !== null && !(pricing && pricing.length)
+          ? { price: flatPrice, discountValue: Number(live.discount) || 0 }
+          : {}),
         image: row.image || null,
         description: row.description || null,
         // ✅ FIX: the real category, straight from MarketplaceService.crmType
@@ -271,7 +287,7 @@ export const fetchExternalUsers = async ({ page, limit, search, crm }) => {
         // ServiceCard/search.service.js category filter should read —
         // no more guessing from garage/group names needed for any
         // service where this is populated.
-        vehicleType: allowedServices.get(row.svc_id) || null,
+        vehicleType: live?.crmType || null,
       });
       console.log({
         main: row.main_name,
