@@ -1,4 +1,6 @@
 // socket.service.js
+import { pushBookingUpdate } from "./appPush.service.js";
+import { pushNewBooking } from "./garagePush.service.js";
 
 let io = null;
 
@@ -105,7 +107,7 @@ export const notifyGarage = async (garageId, booking) => {
     const createdAt = booking.createdAt
       ? new Date(booking.createdAt)
       : new Date();
-    io.to(room).emit("new_booking", {
+    const payload = {
       id: booking.id,
       serviceId: booking.serviceId,
       serviceName: booking.serviceName, // 🆕 for the popup UI
@@ -115,7 +117,10 @@ export const notifyGarage = async (garageId, booking) => {
       expiresAt: new Date(
         createdAt.getTime() + RESPONSE_WINDOW_MS,
       ).toISOString(),
-    });
+    };
+    io.to(room).emit("new_booking", payload);
+    // Phone alert as well, so it rings with the Motor Desk app closed
+    pushNewBooking(garageId, payload);
 
     console.log("✅ new_booking emitted to room:", room);
   } catch (err) {
@@ -129,6 +134,9 @@ export const notifyGarage = async (garageId, booking) => {
 // (accepted, rejected, in progress, completed, cancelled, etc).
 // ==============================
 export const notifyClient = async (phone, booking) => {
+  // Phone notification as well, so the customer hears about it with the app closed
+  pushBookingUpdate(phone, booking);
+
   if (!io) {
     console.error("❌ IO NOT INITIALIZED");
     return;

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import ResponsiveShell from "./ResponsiveShell";
 
+import { forgetGaragePhone } from "../utils/garagePush";
 const MENU = [
   {
     to: "/wash-dashboard",
@@ -120,6 +121,7 @@ export default function WashingLayoutPage() {
   );
 
   const logout = () => {
+    forgetGaragePhone(); // this phone stops getting booking alerts
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     localStorage.removeItem("crmType");

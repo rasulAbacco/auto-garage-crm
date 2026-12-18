@@ -22,6 +22,7 @@ import { useTheme } from "../contexts/ThemeContext";
 import { useNavigate, useLocation, Outlet, Navigate } from "react-router-dom";
 import { VEHICLE_LABEL, puncherApi } from "./puncherApi";
 
+import { forgetGaragePhone } from "../utils/garagePush";
 // Sidebar: Puncher Shops are owner-only accounts (no staff logins yet)
 export const PUNCHER_MENU = [
     { to: "/puncher-dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["user"] },
@@ -113,6 +114,7 @@ export default function PuncherLayout() {
     })();
 
     const logout = () => {
+      forgetGaragePhone(); // this phone stops getting booking alerts
         localStorage.removeItem("token");
         localStorage.removeItem("user");
         localStorage.removeItem("crmType");

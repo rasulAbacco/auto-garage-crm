@@ -2144,3 +2144,16 @@ model PaymentInvoice {
   @@index([paymentRecordId])
   @@map("payment_invoices")
 }
+
+// Phones of garage owners using the Motor Desk app: a new booking is pushed here (Firebase)
+// so it rings even when the app is closed. Create the table with: npm run db:update:push-devices
+model GarageDevice {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique // Firebase Cloud Messaging token of one phone
+  userId    Int // the garage owner (User.id = the booking's garageId)
+  platform  String   @default("android")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}

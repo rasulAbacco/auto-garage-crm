@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import ResponsiveShell from "./ResponsiveShell";
 
+import { forgetGaragePhone } from "../utils/garagePush";
 const MENU = [
   {
     to: "/bike-dashboard",
@@ -144,6 +145,7 @@ export default function BikeLayoutPage() {
   );
 
   const logout = () => {
+    forgetGaragePhone(); // this phone stops getting booking alerts
     localStorage.removeItem("user");
     localStorage.removeItem("token");
     localStorage.removeItem("auth");

@@ -27,6 +27,7 @@ import ResponsiveShell from "./ResponsiveShell";
 import { useTheme } from "../contexts/ThemeContext";
 import GarageVerificationModal from "../components/GarageVerificationModal";
 
+import { forgetGaragePhone } from "../utils/garagePush";
 const API_URL = import.meta.env.VITE_API_BASE_URL;
 
 const MENU = [
@@ -241,6 +242,7 @@ export default function Layout() {
   }, [isStaff, isPlanExpired, canAccessStaff, canAccessSalary]);
 
   const logout = () => {
+    forgetGaragePhone(); // this phone stops getting booking alerts
     localStorage.clear();
     navigate("/login", { replace: true });
   };
