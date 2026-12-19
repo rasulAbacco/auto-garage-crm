@@ -27,6 +27,12 @@ import {
 import Footer from "../components/Footer.jsx";
 import WatchDemo from "../components/WatchDemo.jsx";
 
+// Motor Konnect (customer app) store pages
+const MOTOR_KONNECT_PLAY =
+  "https://play.google.com/store/apps/details?id=com.abacco.motorkonnect";
+const MOTOR_KONNECT_APP_STORE =
+  "https://apps.apple.com/in/app/motorkonnect/id6826287431";
+
 export default function LandingPage() {
   const navigate = useNavigate();
   const { isDark } = useTheme();
@@ -261,6 +267,60 @@ export default function LandingPage() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- Motor Konnect customer app banner --- */}
+      <section className="px-4 sm:px-6 pb-16">
+        <div className="max-w-7xl mx-auto">
+          <div
+            className={`relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] border-2 shadow-xl ${isDark ? "border-white/10" : "border-slate-100"}`}
+          >
+            <img
+              src="/motor-konnect-app-banner.webp"
+              alt="Download the Motor Konnect app: book vehicle services, find trusted garages, best prices and offers. Get it on Google Play and the App Store."
+              className="block w-full h-auto"
+              width={2000}
+              height={667}
+              loading="lazy"
+            />
+            {/* the store buttons drawn on the banner are real links */}
+            <a
+              href={MOTOR_KONNECT_PLAY}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Get Motor Konnect on Google Play"
+              className="absolute rounded-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-400"
+              style={{ left: "6.2%", top: "68.5%", width: "18%", height: "16.5%" }}
+            />
+            <a
+              href={MOTOR_KONNECT_APP_STORE}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Download Motor Konnect on the App Store"
+              className="absolute rounded-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-400"
+              style={{ left: "25.8%", top: "68.5%", width: "18%", height: "16.5%" }}
+            />
+          </div>
+          {/* larger buttons for small phones, where the banner's own buttons are tiny */}
+          <div className="mt-4 flex gap-3 sm:hidden">
+            <a
+              href={MOTOR_KONNECT_PLAY}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 rounded-xl bg-[#001F3F] py-3 text-center text-[12px] font-black uppercase tracking-[0.15em] text-white"
+            >
+              Google Play
+            </a>
+            <a
+              href={MOTOR_KONNECT_APP_STORE}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 rounded-xl bg-[#001F3F] py-3 text-center text-[12px] font-black uppercase tracking-[0.15em] text-white"
+            >
+              App Store
+            </a>
           </div>
         </div>
       </section>

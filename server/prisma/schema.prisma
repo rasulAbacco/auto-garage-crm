@@ -1724,10 +1724,31 @@ model GarageMarketplaceService {
 
   pricing GarageServicePricing[]
 
+  // Extra photos shown in the Motor Konnect app (up to 5)
+  gallery String[] @default([])
+  reviews GarageServiceReview[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([userId, serviceId])
+}
+
+// Customer reviews the garage adds for a service, shown in the Motor Konnect app
+model GarageServiceReview {
+  id Int @id @default(autoincrement())
+
+  garageServiceId Int
+  garageService   GarageMarketplaceService @relation(fields: [garageServiceId], references: [id], onDelete: Cascade)
+
+  customerName String
+  rating       Int    @default(5)
+  comment      String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([garageServiceId])
 }
 
 model GarageServicePricing {
