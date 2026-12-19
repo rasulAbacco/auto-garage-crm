@@ -606,7 +606,7 @@ export const updateServiceDetails = async (id, data, isLocalId, userId) => {
          ON CONFLICT (garage_user_id, external_service_id)
          DO UPDATE SET
            description = EXCLUDED.description,
-           image = EXCLUDED.image,
+           image = COALESCE(EXCLUDED.image, "GarageServiceMeta".image),
            updated_at = NOW()`,
         [
           userId,

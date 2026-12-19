@@ -1,6 +1,7 @@
 // src/routes/marketplace.routes.js
 import express from "express";
 import * as controller from "../controllers/marketplace.controller.js";
+import * as extras from "../controllers/serviceExtras.controller.js";
 import { protect } from "../middleware/authMiddleware.js";
 import upload from "../middleware/upload.js";
 
@@ -60,6 +61,18 @@ router.patch(
   upload.single("image"),
   controller.updateServiceDetails,
 );
+
+// Extra photos (up to 5) and customer reviews shown in the Motor Konnect app
+router.get("/services/:id/extras", protect, extras.getExtras);
+router.post(
+  "/services/:id/gallery",
+  protect,
+  upload.array("images", extras.MAX_GALLERY),
+  extras.addGalleryImages,
+);
+router.delete("/services/:id/gallery", protect, extras.removeGalleryImage);
+router.post("/services/:id/reviews", protect, extras.addReview);
+router.delete("/reviews/:reviewId", protect, extras.removeReview);
 
 // ============================================================
 // CRM Operations (Booking Management)

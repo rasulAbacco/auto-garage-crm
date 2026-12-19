@@ -31,6 +31,7 @@ import {
   inr,
   errText,
 } from "./marketplaceUi";
+import ServiceExtrasPanel from "./ServiceExtrasPanel";
 
 const API_URL = import.meta.env.VITE_API_BASE_URL ?? "";
 
@@ -526,7 +527,7 @@ export default function MarketplacePricing() {
                                   >
                                     <span>Vehicle</span>
                                     <span>Price ₹</span>
-                                    <span>Discount</span>
+                                    <span>Discount %</span>
                                   </div>
                                   {activeSegments.map((ct) => {
                                     const pRow = (gData.pricing || []).find(
@@ -716,6 +717,12 @@ export default function MarketplacePricing() {
                                     : "Save description & photo"}
                                 </button>
                               </div>
+
+                              {/* more photos + customer reviews */}
+                              <ServiceExtrasPanel
+                                serviceId={svc.id}
+                                isDark={isDark}
+                              />
                             </div>
                           )}
                         </article>

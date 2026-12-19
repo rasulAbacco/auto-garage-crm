@@ -108,6 +108,7 @@ export const fetchExternalUsers = async ({ page, limit, search, crm }) => {
     },
     include: {
       service: true, // MarketplaceService — has crmType, externalServiceId
+      reviews: { orderBy: { createdAt: "desc" }, take: 20 },
     },
   });
 
@@ -153,6 +154,14 @@ export const fetchExternalUsers = async ({ page, limit, search, crm }) => {
       // used when the garage made it live without per-vehicle prices
       price: gs.price ?? gs.service?.basePrice ?? null,
       discount: gs.discount ?? 0,
+      gallery: Array.isArray(gs.gallery) ? gs.gallery : [],
+      reviews: (gs.reviews || []).map((r) => ({
+        id: r.id,
+        customerName: r.customerName,
+        rating: r.rating,
+        comment: r.comment,
+        createdAt: r.createdAt,
+      })),
     });
   });
 
@@ -211,17 +220,11 @@ export const fetchExternalUsers = async ({ page, limit, search, crm }) => {
   SELECT 
     ms.id as main_id, ms.name as main_name,
     ss.id as sec_id, ss.name as sec_name,
-    s.id as svc_id, s.name as svc_name,
-
-    gsm.image as image,
-    gsm.description as description
+    s.id as svc_id, s.name as svc_name
 
   FROM "MainService" ms
   JOIN "ServiceSection" ss ON ss."mainServiceId" = ms.id
   JOIN "Service" s ON s."sectionId" = ss.id
-
-  LEFT JOIN "GarageServiceMeta" gsm
-    ON gsm.external_service_id = s.id
 
   WHERE ms."isActive" = true
   ORDER BY ms.name, ss.name, s.name;
@@ -241,6 +244,27 @@ export const fetchExternalUsers = async ({ page, limit, search, crm }) => {
   // -------------------------------
   // 6. Build user-specific hierarchy
   // -------------------------------
+  // Each garage's own photo + description (looked up per garage, so one garage's photo
+  // never shows on another garage's service, and services aren't repeated)
+  const metaMap = {};
+  try {
+    const { rows: metaRows } = await queryExternal(
+      `SELECT garage_user_id, external_service_id, image, description
+         FROM "GarageServiceMeta" WHERE garage_user_id = ANY($1::int[])`,
+      [userIds],
+    );
+    metaRows.forEach((m) => {
+      metaMap[`${m.garage_user_id}:${m.external_service_id}`] = m;
+    });
+  } catch (err) {
+    console.error("Service photo fetch error:", err.message);
+  }
+
+  const ratingOf = (reviews) =>
+    reviews.length
+      ? Math.round((reviews.reduce((a, r) => a + r.rating, 0) / reviews.length) * 10) / 10
+      : null;
+
   const buildUserServices = (userId) => {
     const allowedServices = userServiceMap[userId]; // ✅ now a Map, not a Set
     if (!allowedServices) return [];
@@ -248,14 +272,21 @@ export const fetchExternalUsers = async ({ page, limit, search, crm }) => {
     const userPricing = pricingMap[userId] || {};
     const hierarchy = {};
 
+    const added = new Set();
     rows.forEach((row) => {
       if (!allowedServices.has(row.svc_id)) return;
+      if (added.has(row.svc_id)) return;
 
       const pricing = userPricing[row.svc_id];
       const live = allowedServices.get(row.svc_id);
       const flatPrice = Number(live?.price) > 0 ? Number(live.price) : null;
       // No per-vehicle prices and no single price either: not bookable, leave it out
       if ((!pricing || pricing.length === 0) && flatPrice === null) return;
+      added.add(row.svc_id);
+      const meta = metaMap[`${userId}:${row.svc_id}`] || {};
+      const cover = meta.image || null;
+      const images = [...new Set([cover, ...(live?.gallery || [])].filter(Boolean))];
+      const reviews = live?.reviews || [];
 
       if (!hierarchy[row.main_id]) {
         hierarchy[row.main_id] = {
@@ -280,8 +311,12 @@ export const fetchExternalUsers = async ({ page, limit, search, crm }) => {
         ...(flatPrice !== null && !(pricing && pricing.length)
           ? { price: flatPrice, discountValue: Number(live.discount) || 0 }
           : {}),
-        image: row.image || null,
-        description: row.description || null,
+        image: cover,
+        images,
+        description: meta.description || null,
+        reviews,
+        rating: ratingOf(reviews),
+        reviewCount: reviews.length,
         // ✅ FIX: the real category, straight from MarketplaceService.crmType
         // (values: "CAR" | "BIKE" | "WASH" | null). This is what the app's
         // ServiceCard/search.service.js category filter should read —
@@ -306,9 +341,8 @@ export const fetchExternalUsers = async ({ page, limit, search, crm }) => {
   // 7. Final Response Transformation
   // -------------------------------
   const usersWithData = users.map((user) => {
-    const isVerified =
-      user.kycStatus === "APPROVED" ||
-      user.garageVerification?.status === "VERIFIED";
+    // Same rule as the "Verified garage" badge in the CRM header
+    const isVerified = user.garageVerification?.status === "VERIFIED";
 
     const builtServices = buildUserServices(user.id);
 
@@ -343,7 +377,16 @@ export const fetchExternalUsers = async ({ page, limit, search, crm }) => {
       verificationStatus: user.garageVerification?.status || "NOT_ORDERED",
       isVerified: isVerified,
 
-      avgRating: 4.0,
+      avgRating: (() => {
+        const all = builtServices.flatMap((m) =>
+          m.sections.flatMap((sec) => sec.services.flatMap((sv) => sv.reviews || [])),
+        );
+        return ratingOf(all) ?? 4.0;
+      })(),
+      reviewCount: builtServices.reduce(
+        (n, m) => n + m.sections.reduce((k, sec) => k + sec.services.reduce((j, sv) => j + (sv.reviewCount || 0), 0), 0),
+        0,
+      ),
       services: builtServices,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
